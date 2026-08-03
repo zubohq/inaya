@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>For You, Inaya</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Starfield Canvas - Always Alive -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Progress Indicator -->
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+
+    <!-- Heart Entry Screen -->
+    <div id="heart-screen" class="screen active">
+        <div id="heart-container">
+            <p class="tap-hint">tap the heart</p>
+            <svg id="heart-svg" viewBox="0 0 100 100" class="heart-pulse">
+                <defs>
+                    <radialGradient id="heartGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#f0c987" stop-opacity="0.8"/>
+                        <stop offset="100%" stop-color="#d4a574" stop-opacity="0"/>
+                    </radialGradient>
+                    <filter id="heartBlur">
+                        <feGaussianBlur stdDeviation="2"/>
+                    </filter>
+                </defs>
+                <path class="heart-path" d="M50 88 C25 65, 2 45, 2 28 C2 13, 14 3, 28 3 C37 3, 45 8, 50 16 C55 8, 63 3, 72 3 C86 3, 98 13, 98 28 C98 45, 75 65, 50 88Z" fill="none" stroke="#d4a574" stroke-width="1.5" filter="url(#heartBlur)"/>
+                <path class="heart-fill" d="M50 88 C25 65, 2 45, 2 28 C2 13, 14 3, 28 3 C37 3, 45 8, 50 16 C55 8, 63 3, 72 3 C86 3, 98 13, 98 28 C98 45, 75 65, 50 88Z" fill="url(#heartGlow)" opacity="0.3"/>
+            </svg>
+            <div class="heart-glow-ring"></div>
+        </div>
+    </div>
+
+    <!-- Particle Container for Heart Burst -->
+    <div id="heart-particles"></div>
+
+    <!-- Music Indicator -->
+    <div id="music-indicator" class="hidden">
+        <div class="music-bars">
+            <span></span><span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <!-- Mute Button -->
+    <button id="mute-btn" class="hidden" aria-label="Toggle music">
+        <svg id="unmuted-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <svg id="muted-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+    </button>
+
+    <!-- Audio -->
+    <audio id="bg-music" loop preload="auto" src="assets/music.mp3">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Main Content Sections -->
+    <main id="main-content" class="hidden">
+
+        <!-- Section 1: Countdown -->
+        <section id="countdown-section" class="section">
+            <div class="countdown-container">
+                <div class="countdown-label">The Moment is Almost Here</div>
+                <div id="countdown-display">
+                    <div class="countdown-unit">
+                        <span id="cd-hours" class="countdown-num">00</span>
+                        <span class="countdown-text">hours</span>
+                    </div>
+                    <div class="countdown-sep">:</div>
+                    <div class="countdown-unit">
+                        <span id="cd-minutes" class="countdown-num">00</span>
+                        <span class="countdown-text">minutes</span>
+                    </div>
+                    <div class="countdown-sep">:</div>
+                    <div class="countdown-unit">
+                        <span id="cd-seconds" class="countdown-num">05</span>
+                        <span class="countdown-text">seconds</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Birthday Reveal -->
+        <section id="reveal-section" class="section">
+            <div class="reveal-container">
+                <div class="sparkle-field"></div>
+                <h1 class="reveal-title">
+                    <span class="reveal-happy">Happy Birthday</span>
+                    <span class="reveal-name">Israt Jahan Inaya</span>
+                </h1>
+                <div class="reveal-divider">
+                    <span class="divider-line"></span>
+                    <span class="divider-star">✦</span>
+                    <span class="divider-line"></span>
+                </div>
+                <p class="reveal-subtitle">Today, the world celebrates you</p>
+            </div>
+        </section>
+
+        <!-- Section 3: Friendship Journey -->
+        <section id="journey-section" class="section">
+            <div class="section-header">
+                <span class="section-eyebrow">Our Story</span>
+                <h2 class="section-title">The Friendship Journey</h2>
+            </div>
+            <div class="timeline">
+                <div class="timeline-line"></div>
+                <div class="timeline-card" data-delay="0">
+                    <div class="timeline-dot"></div>
+                    <div class="glass-card">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4a574" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+                        <h3>It Started on Snapchat</h3>
+                        <p>A random snap turned into the beginning of something beautiful. We didn't know it then, but that first conversation would change everything.</p>
+                    </div>
+                </div>
+                <div class="timeline-card" data-delay="100">
+                    <div class="timeline-dot"></div>
+                    <div class="glass-card">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4a574" stroke-width="1.5"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+                        <h3>Our First Argument</h3>
+                        <p>Even our fights brought us closer. We learned that disagreeing doesn't mean leaving — it means caring enough to work through it.</p>
+                    </div>
+                </div>
+                <div class="timeline-card" data-delay="200">
+                    <div class="timeline-dot"></div>
+                    <div class="glass-card">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4a574" stroke-width="1.5"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></div>
+                        <h3>Growing Together</h3>
+                        <p>Day by day, we became each other's safe place. The late-night talks, the random check-ins, the silent understanding — it all grew naturally.</p>
+                    </div>
+                </div>
+                <div class="timeline-card" data-delay="300">
+                    <div class="timeline-dot"></div>
+                    <div class="glass-card">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4a574" stroke-width="1.5"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+                        <h3>Silent Late-Night Calls</h3>
+                        <p>Some of our best moments had no words at all. Just breathing, just knowing the other person was there. That silence spoke louder than anything.</p>
+                    </div>
+                </div>
+                <div class="timeline-card" data-delay="400">
+                    <div class="timeline-dot"></div>
+                    <div class="glass-card">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d4a574" stroke-width="1.5"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M19 13l.75 2.25L22 16l-2.25.75L19 19l-.75-2.25L16 16l2.25-.75z"/></svg></div>
+                        <h3>Seventy Days Together</h3>
+                        <p>Seventy days of laughter, tears, growth, and love. And this is just the beginning of forever. Every single day with you is a gift.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Photo Storybook -->
+        <section id="photo-section" class="section">
+            <div class="section-header">
+                <span class="section-eyebrow">Memories</span>
+                <h2 class="section-title">Our Photo Story</h2>
+            </div>
+            <div class="storybook-scroll-container">
+                <div class="storybook-track">
+                    <div class="polaroid-frame">
+                        <div class="polaroid-tape"></div>
+                        <div class="polaroid-photo">
+                            <img src="assets/photo1.jpg" alt="Memory 1" loading="lazy">
+                        </div>
+                        <div class="polaroid-caption">"Some moments become forever the moment you live them."</div>
+                        <div class="polaroid-deco">✿</div>
+                    </div>
+                    <div class="polaroid-frame">
+                        <div class="polaroid-tape"></div>
+                        <div class="polaroid-photo">
+                            <img src="assets/photo2.jpg" alt="Memory 2" loading="lazy">
+                        </div>
+                        <div class="polaroid-caption">"The best things in life are the people you love."</div>
+                        <div class="polaroid-deco">❀</div>
+                    </div>
+                    <div class="polaroid-frame">
+                        <div class="polaroid-tape"></div>
+                        <div class="polaroid-photo">
+                            <img src="assets/photo3.jpg" alt="Memory 3" loading="lazy">
+                        </div>
+                        <div class="polaroid-caption">"Every laugh we share is a melody I never want to forget."</div>
+                        <div class="polaroid-deco">✿</div>
+                    </div>
+                    <div class="polaroid-frame">
+                        <div class="polaroid-tape"></div>
+                        <div class="polaroid-photo">
+                            <img src="assets/photo4.jpg" alt="Memory 4" loading="lazy">
+                        </div>
+                        <div class="polaroid-caption">"You turned ordinary days into the most beautiful chapters."</div>
+                        <div class="polaroid-deco">❀</div>
+                    </div>
+                    <div class="polaroid-frame">
+                        <div class="polaroid-tape"></div>
+                        <div class="polaroid-photo">
+                            <img src="assets/photo5.jpg" alt="Memory 5" loading="lazy">
+                        </div>
+                        <div class="polaroid-caption">"This is us — imperfectly perfect, endlessly us."</div>
+                        <div class="polaroid-deco">✿</div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-hint">
+                <span class="scroll-hint-text">Swipe to explore →</span>
+            </div>
+        </section>
+
+        <!-- Section 5: Special Qualities -->
+        <section id="qualities-section" class="section">
+            <div class="section-header">
+                <span class="section-eyebrow">What Makes You Special</span>
+                <h2 class="section-title">Everything About You</h2>
+            </div>
+            <div class="qualities-grid">
+                <div class="quality-card glass-card" data-anim="sing">
+                    <div class="quality-icon-wrap">
+                        <div class="quality-anim sing-anim">
+                            <span class="note">♪</span><span class="note">♫</span><span class="note">♪</span>
+                        </div>
+                    </div>
+                    <h3>Your Singing</h3>
+                    <p>Your voice is like comfort food for the soul. Every time you hum, the world pauses to listen.</p>
+                </div>
+                <div class="quality-card glass-card" data-anim="draw">
+                    <div class="quality-icon-wrap">
+                        <div class="quality-anim draw-anim">
+                            <svg viewBox="0 0 40 40" width="40" height="40"><path d="M5 35 L20 5 L35 35" fill="none" stroke="#d4a574" stroke-width="1.5" stroke-dasharray="50" stroke-dashoffset="50" class="draw-path"/><circle cx="20" cy="20" r="8" fill="none" stroke="#f0c987" stroke-width="1" stroke-dasharray="50" stroke-dashoffset="50" class="draw-path"/></svg>
+                        </div>
+                    </div>
+                    <h3>Your Drawings</h3>
+                    <p>You see the world differently, and your art shows that. Every sketch carries a piece of your heart.</p>
+                </div>
+                <div class="quality-card glass-card" data-anim="heart">
+                    <div class="quality-icon-wrap">
+                        <div class="quality-anim heart-anim">❤</div>
+                    </div>
+                    <h3>Soft Heart</h3>
+                    <p>You feel deeply, love purely, and care genuinely. Your softness is your greatest strength.</p>
+                </div>
+                <div class="quality-card glass-card" data-anim="argue">
+                    <div class="quality-icon-wrap">
+                        <div class="quality-anim argue-anim">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#d4a574" stroke-width="1.5"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                            <span class="argue-bubble">!</span>
+                        </div>
+                    </div>
+                    <h3>Cute Arguments</h3>
+                    <p>Even when we argue, you somehow make it adorable. That stubborn little face — impossible to stay mad at.</p>
+                </div>
+                <div class="quality-card glass-card" data-anim="protect">
+                    <div class="quality-icon-wrap">
+                        <div class="quality-anim protect-anim">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#d4a574" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                        </div>
+                    </div>
+                    <h3>Protecting Friendships</h3>
+                    <p>You guard the people you love like a warrior. Anyone lucky enough to be your friend is truly blessed.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Birthday Cake -->
+        <section id="cake-section" class="section">
+            <div class="section-header">
+                <span class="section-eyebrow">Make a Wish</span>
+                <h2 class="section-title">Blow Out the Candles</h2>
+            </div>
+            <div class="cake-container">
+                <div class="cake-glow"></div>
+                <div class="cake-wrapper" id="cake-wrapper">
+                    <!-- Candles -->
+                    <div class="candles">
+                        <div class="candle" id="candle-1">
+                            <div class="flame-wrapper">
+                                <div class="flame" id="flame-1">
+                                    <div class="flame-inner"></div>
+                                </div>
+                                <div class="smoke" id="smoke-1"></div>
+                            </div>
+                            <div class="candle-body"></div>
+                        </div>
+                        <div class="candle" id="candle-2">
+                            <div class="flame-wrapper">
+                                <div class="flame" id="flame-2">
+                                    <div class="flame-inner"></div>
+                                </div>
+                                <div class="smoke" id="smoke-2"></div>
+                            </div>
+                            <div class="candle-body"></div>
+                        </div>
+                        <div class="candle" id="candle-3">
+                            <div class="flame-wrapper">
+                                <div class="flame" id="flame-3">
+                                    <div class="flame-inner"></div>
+                                </div>
+                                <div class="smoke" id="smoke-3"></div>
+                            </div>
+                            <div class="candle-body"></div>
+                        </div>
+                    </div>
+                    <!-- Cake Layers -->
+                    <div class="cake">
+                        <div class="cake-top">
+                            <div class="drip drip-1"></div>
+                            <div class="drip drip-2"></div>
+                            <div class="drip drip-3"></div>
+                            <div class="drip drip-4"></div>
+                            <div class="drip drip-5"></div>
+                        </div>
+                        <div class="cake-layer layer-1"></div>
+                        <div class="cake-layer layer-2"></div>
+                        <div class="cake-layer layer-3"></div>
+                        <div class="cake-plate"></div>
+                    </div>
+                </div>
+                <p class="blow-hint" id="blow-hint">Bring your mouth close and blow to make a wish</p>
+                <button class="blow-fallback hidden" id="blow-fallback">Tap to blow the candles</button>
+            </div>
+            <!-- Confetti Canvas -->
+            <canvas id="confetti-canvas"></canvas>
+        </section>
+
+        <!-- Section 7: Personal Letter -->
+        <section id="letter-section" class="section">
+            <div class="letter-container">
+                <div class="letter-header-deco">✦</div>
+                <h2 class="letter-title">Dear Inaya,</h2>
+                <div class="letter-body" id="letter-body">
+                    <p class="letter-line" data-reveal>There are some people who walk into your life and rearrange every piece of furniture in your heart. You did exactly that.</p>
+                    <p class="letter-line" data-reveal>Before you, I didn't know that someone could feel like home from a thousand miles away. But you — you made distance feel like nothing.</p>
+                    <p class="letter-line" data-reveal>Do you remember those silent calls? Not a single word, yet everything was said. Those nights are etched into the best parts of who I am now.</p>
+                    <p class="letter-line" data-reveal>You have this incredible way of making people feel seen. The way you listen, the way you remember the smallest things — it's rare, Inaya. You are rare.</p>
+                    <p class="letter-line" data-reveal>I know life gets heavy sometimes. I know there are days when the world feels too loud. But on those days, I need you to remember: you are not alone. You will never be alone.</p>
+                    <p class="letter-line" data-reveal>Seventy days might sound like a number to some, but to me it's a collection of every laugh, every argument, every silence, and every word we've shared. And I'd choose every single one again.</p>
+                    <p class="letter-line" data-reveal>On your birthday, I just want to say this — thank you. Thank you for existing. Thank you for being my person. Thank you for being you.</p>
+                    <p class="letter-line letter-signature" data-reveal>With all my heart,<br><span class="sig-name">Your Person Forever</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Final Surprise -->
+        <section id="surprise-section" class="section">
+            <div class="surprise-container">
+                <div class="shooting-star-big" id="shooting-star-big"></div>
+                <div class="surprise-text">
+                    <p class="surprise-pre">One more thing...</p>
+                    <p class="surprise-main">Thank you for choosing to stay.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 9: Ending -->
+        <section id="ending-section" class="section">
+            <div class="ending-container">
+                <div class="sunrise-glow"></div>
+                <div class="ending-text">
+                    <p class="ending-line ending-line-1">Take care of your beautiful heart.</p>
+                    <p class="ending-line ending-line-2">Happy Birthday, Inaya.</p>
+                    <p class="ending-line ending-line-3">See you in our next late-night call.</p>
+                    <div class="ending-divider">✦</div>
+                    <p class="ending-year">2025</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- GSAP + ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
